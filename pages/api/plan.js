@@ -20,6 +20,8 @@ export default async function handler(req, res) {
   {"time": "09:00", "activity": "활동 설명"},
   {"time": "11:00", "activity": "활동 설명"},
   {"time": "13:00", "activity": "활동 설명"}
+  {"time": "18:00", "activity": "활동 설명"}
+  {"time": "20:00", "activity": "활동 설명"}
 ]
 
 이때, 각 활동은 오전부터 저녁까지의 순서로 다양하게 구성해주세요.

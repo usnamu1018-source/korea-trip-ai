@@ -1,3 +1,4 @@
+// pages/index.js
 import { useState } from "react";
 
 export default function Home() {
@@ -6,15 +7,13 @@ export default function Home() {
   const [plan, setPlan] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const regions = ["서울", "부산", "대구", "광주", "전주", "제주", "강릉", "인천", "울산", "대전", "세종", "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남"];
-  const keywords = ["맛집", "자연", "친구", "역사", "데이트", "가족"];
-
-  const pickRandomRegion = () => {
-    const random = regions[Math.floor(Math.random() * regions.length)];
-    setRegion(random);
-  };
+  const keywords = ["맛집탐방", "자연체험", "역사체험", "데이트", "가족여행", "우정여행", "힐링여행", "문화탐방"];
 
   const generatePlan = async () => {
+    if (!region.trim()) {
+      alert("여행할 지역을 입력해주세요!");
+      return;
+    }
     setLoading(true);
     setPlan(null);
     try {
@@ -23,15 +22,8 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ region, keyword }),
       });
-
-      const data = await res.text();
-
-      try {
-        const parsed = JSON.parse(data);
-        setPlan(parsed.result || parsed);
-      } catch {
-        setPlan(data);
-      }
+      const data = await res.json();
+      setPlan(data);
     } catch (e) {
       alert("에러: " + e.message);
     } finally {
@@ -40,120 +32,80 @@ export default function Home() {
   };
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: "linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        fontFamily: "'Pretendard', sans-serif",
-        padding: "20px",
-        color: "#222",
-      }}
-    >
+    <div style={{ padding: "40px", fontFamily: "'Pretendard', sans-serif", background: "linear-gradient(135deg, #e0f7fa, #fce4ec)", minHeight: "100vh" }}>
       <div
         style={{
-          width: "100%",
-          maxWidth: "780px",
-          background: "rgba(255, 255, 255, 0.85)",
-          borderRadius: "24px",
-          boxShadow: "0 20px 40px rgba(0, 0, 0, 0.15)",
+          maxWidth: "700px",
+          margin: "0 auto",
+          background: "white",
           padding: "40px",
-          backdropFilter: "blur(10px)",
-          textAlign: "center",
-          position: "relative",
-          overflow: "hidden",
+          borderRadius: "20px",
+          boxShadow: "0 10px 25px rgba(0,0,0,0.1)",
         }}
       >
-        <h1
-          style={{
-            fontSize: "2.4rem",
-            fontWeight: "800",
-            color: "#1f2937",
-            marginBottom: "25px",
-            textShadow: "0 1px 3px rgba(0,0,0,0.1)",
-          }}
-        >
-          🗺️ 대한민국 랜덤 여행 일정 생성기
+        <h1 style={{ textAlign: "center", fontSize: "2rem", fontWeight: "bold", marginBottom: "20px" }}>
+          🗺️ AI 여행 일정 생성기
         </h1>
 
-        <button
-          onClick={pickRandomRegion}
-          style={{
-            background: "#6366f1",
-            border: "none",
-            padding: "12px 24px",
-            borderRadius: "12px",
-            color: "white",
-            fontWeight: "600",
-            cursor: "pointer",
-            fontSize: "1rem",
-            marginBottom: "10px",
-            boxShadow: "0 4px 10px rgba(0,0,0,0.15)",
-          }}
-        >
-          🎲 랜덤 지역 선택
-        </button>
-
-        <p style={{ marginBottom: "10px", fontSize: "1.1rem" }}>
-          선택된 지역:{" "}
-          <span style={{ color: "#4f46e5", fontWeight: "700" }}>
-            {region || "없음"}
-          </span>
-        </p>
-
-        <label style={{ fontWeight: "600" }}>키워드 선택: </label>
-        <select
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          style={{
-            padding: "10px 16px",
-            borderRadius: "10px",
-            border: "1px solid #ccc",
-            fontWeight: "600",
-            background: "#fff",
-            color: "#333",
-            marginLeft: "8px",
-          }}
-        >
-          {keywords.map((k) => (
-            <option key={k}>{k}</option>
-          ))}
-        </select>
-
-        <div style={{ marginTop: "25px" }}>
-          <button
-            onClick={generatePlan}
-            disabled={loading || !region}
+        {/* ✅ 사용자 입력으로 지역 지정 */}
+        <div style={{ marginBottom: "20px" }}>
+          <label style={{ fontWeight: "bold" }}>여행할 지역을 입력하세요 🏖️</label>
+          <input
+            type="text"
+            placeholder="예: 서울, 부산, 강릉..."
+            value={region}
+            onChange={(e) => setRegion(e.target.value)}
             style={{
-              background: loading ? "#ccc" : "#f97316",
-              border: "none",
-              padding: "14px 32px",
-              borderRadius: "12px",
-              color: "#fff",
-              fontWeight: "700",
-              fontSize: "1.1rem",
-              cursor: loading ? "not-allowed" : "pointer",
-              boxShadow: "0 6px 20px rgba(249,115,22,0.4)",
+              width: "100%",
+              padding: "12px",
+              marginTop: "8px",
+              borderRadius: "10px",
+              border: "1px solid #ccc",
+              fontSize: "1rem",
             }}
-          >
-            {loading ? "⏳ 생성 중..." : "🚀 AI로 일정 생성"}
-          </button>
+          />
         </div>
 
-        {/* ✅ 여행 일정 타임라인 */}
-        <div style={{ marginTop: "50px", textAlign: "left" }}>
-          <h3
+        <div style={{ marginBottom: "20px" }}>
+          <label style={{ fontWeight: "bold" }}>여행 키워드 선택 ✨</label>
+          <select
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
             style={{
-              fontSize: "1.5rem",
-              fontWeight: "700",
-              marginBottom: "30px",
-              textAlign: "center",
+              width: "100%",
+              padding: "12px",
+              marginTop: "8px",
+              borderRadius: "10px",
+              border: "1px solid #ccc",
+              fontSize: "1rem",
             }}
           >
-            ✨ 여행 일정 타임라인
-          </h3>
+            {keywords.map((k) => (
+              <option key={k}>{k}</option>
+            ))}
+          </select>
+        </div>
+
+        <button
+          onClick={generatePlan}
+          disabled={loading}
+          style={{
+            width: "100%",
+            background: loading ? "#bbb" : "linear-gradient(135deg, #42a5f5, #7e57c2)",
+            color: "white",
+            padding: "15px",
+            borderRadius: "10px",
+            fontWeight: "bold",
+            fontSize: "1.1rem",
+            cursor: loading ? "not-allowed" : "pointer",
+            transition: "0.3s",
+            border: "none",
+          }}
+        >
+          {loading ? "AI가 여행을 계획 중입니다..." : "✈️ AI로 일정 생성하기"}
+        </button>
+
+        <h2 style={{ marginTop: "30px", textAlign: "center" }}>📅 여행 일정</h2>
 
           {plan ? (
             Array.isArray(plan) ? (
@@ -261,6 +213,5 @@ export default function Home() {
           )}
         </div>
       </div>
-    </div>
   );
 }
